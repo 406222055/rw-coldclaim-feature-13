@@ -121,15 +121,47 @@
         </div>
         <p class="description"></p>
         <div class="details"></div>
+
+        <div class="supplement-section" hidden>
+          <div class="supplement-header">
+            <h4>补充资料对话</h4>
+            <span class="supplement-meta"></span>
+          </div>
+          <div class="supplement-messages"></div>
+        </div>
+
+        <form class="reply-form" hidden>
+          <label class="full">
+            <span>补充回复（提交后申请重新进入待处理队列）</span>
+            <textarea name="reply" rows="3" maxlength="500" placeholder="请在此填写您的补充说明或上传凭证信息..." required></textarea>
+          </label>
+          <button type="submit" class="reply-btn">提交补充回复</button>
+          <span class="reply-hint"></span>
+        </form>
+
         <form class="resolve-form">
-          <select name="status" aria-label="处理结果">
-            <option value="approved">通过赔付</option>
-            <option value="rejected">驳回申请</option>
-            <option value="more_info">补充资料</option>
-          </select>
-          <input name="approvedAmount" type="number" min="0" max="100000" step="0.01" placeholder="赔付金额">
-          <input name="handlerNote" maxlength="300" placeholder="处理说明" required>
-          <button type="submit">保存处理</button>
+          <div class="resolve-row">
+            <select name="status" aria-label="处理结果">
+              <option value="approved">通过赔付</option>
+              <option value="rejected">驳回申请</option>
+              <option value="more_info">补充资料</option>
+            </select>
+            <input name="approvedAmount" type="number" min="0" max="100000" step="0.01" placeholder="赔付金额">
+          </div>
+          <label class="full resolve-note">
+            <span name="handlerNoteLabel">处理说明</span>
+            <input name="handlerNote" maxlength="300" placeholder="处理说明（补充资料时填写具体问题）" required>
+          </label>
+          <div class="resolve-actions">
+            <button type="submit" class="save-btn">保存处理</button>
+            <button type="button" class="force-reject-btn" hidden>强制驳回（超期未回复）</button>
+          </div>
+          <div class="supplement-options" hidden>
+            <label>
+              <span>回复截止（天）</span>
+              <input name="days" type="number" min="1" max="30" value="3">
+            </label>
+          </div>
         </form>
       </article>
     </template>
