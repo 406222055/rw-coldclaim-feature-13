@@ -304,7 +304,7 @@ func toListItem(claim Claim, now time.Time) ClaimListItem {
 		latest := claim.SupplementMessages[len(claim.SupplementMessages)-1]
 		item.LatestSupplementMsg = latest.Content
 	}
-	if claim.MoreInfoDeadline != "" && claim.Status == "more_info" && claim.MoreInfoSubStatus == MoreInfoSubWaitingReply {
+	if claim.MoreInfoDeadline != "" && claim.MoreInfoSubStatus != "" {
 		if deadline, err := time.Parse(time.RFC3339, claim.MoreInfoDeadline); err == nil {
 			item.IsOverdue = now.After(deadline)
 		}
@@ -519,6 +519,7 @@ func (s *claimStore) replySupplement(w http.ResponseWriter, r *http.Request, id 
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	now := time.Now()
 	for i := range s.claims {
 		if s.claims[i].ID != id {
 			continue
@@ -530,6 +531,15 @@ func (s *claimStore) replySupplement(w http.ResponseWriter, r *http.Request, id 
 		if s.claims[i].MoreInfoSubStatus != MoreInfoSubWaitingReply {
 			writeError(w, http.StatusBadRequest, "当前状态不是等待回复，已无需再次提交")
 			return
+		}
+		if s.claims[i].MoreInfoDeadline != "" {
+			if deadline, err := time.Parse(time.RFC3339, s.claims[i].MoreInfoDeadline); err == nil {
+				if now.After(deadline) {
+					overdueHours := int(now.Sub(deadline).Hours())
+					writeError(w, http.StatusBadRequest, fmt.Sprintf("已超过回复截止时间（超期约 %d 小时），无法提交补充回复，请等待处理人处理", overdueHours))
+					return
+				}
+			}
 		}
 		if req.Version > 0 && req.Version != s.claims[i].Version {
 			writeError(w, http.StatusConflict, "数据已被其他操作修改，请刷新后重试")

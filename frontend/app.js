@@ -106,7 +106,7 @@ function renderClaims() {
     const status = node.querySelector(".status-pill");
     status.textContent = buildStatusText(claim);
     status.classList.add(`status-${claim.status}`);
-    if (claim.status === "more_info" && claim.isOverdue) {
+    if (claim.isOverdue && claim.moreInfoSubStatus === "waiting_reply") {
       status.classList.add("status-overdue");
     }
 
@@ -117,7 +117,7 @@ function renderClaims() {
       detailItem("赔付金额", formatMoney(claim.approvedAmount)),
     ];
     if (claim.status === "more_info" || claim.moreInfoSubStatus) {
-      if (claim.moreInfoDeadline) {
+      if (claim.moreInfoDeadline && claim.moreInfoSubStatus === "waiting_reply") {
         detailItems.push(detailItem("回复截止", formatDeadline(claim.moreInfoDeadline, claim.isOverdue)));
       }
       if (claim.totalMessages) {
@@ -216,13 +216,17 @@ function renderClaims() {
 }
 
 function buildStatusText(claim) {
-  if (claim.status !== "more_info") {
-    return statusLabels[claim.status];
+  if (claim.status === "more_info") {
+    const sub = claim.moreInfoSubStatus;
+    const subLabel = sub ? moreInfoSubLabels[sub] : "";
+    const overdue = claim.isOverdue ? "（已超期）" : "";
+    return `${statusLabels[claim.status]} · ${subLabel || "待补充"}${overdue}`;
   }
-  const sub = claim.moreInfoSubStatus;
-  const subLabel = sub ? moreInfoSubLabels[sub] : "";
-  const overdue = claim.isOverdue ? "（已超期）" : "";
-  return `${statusLabels[claim.status]} · ${subLabel || "待补充"}${overdue}`;
+  if (claim.moreInfoSubStatus) {
+    const subLabel = moreInfoSubLabels[claim.moreInfoSubStatus] || "";
+    return `${statusLabels[claim.status]} · ${subLabel}`;
+  }
+  return statusLabels[claim.status];
 }
 
 function renderSupplementMessages(container, claimId) {
